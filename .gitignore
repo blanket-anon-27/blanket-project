@@ -1,0 +1,5 @@
+# local helpers and leftovers, not part of the published page
+publish.ps1
+preview.ps1
+serve.py
+static/film/zh.vtt

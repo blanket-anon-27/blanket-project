@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Uncover to Re-cover: Model-Based Blanket Manipulation for In-Bed Assistance. Anonymous submission.">
+<meta name="theme-color" content="#ffffff">
+<title>Uncover to Re-cover: Model-Based Blanket Manipulation for In-Bed Assistance</title>
+<link rel="icon" href="static/img/favicon.svg">
+<link rel="preload" href="static/fonts/InterDisplay-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/css/site.css">
+<script type="module" src="static/js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar" aria-label="Site">
+  <a class="bar-title" href="#top">Uncover to Re-cover</a>
+  <nav aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#sandbox">Sandbox</a>
+    <a href="#entropy">Entropy</a>
+    <a href="#trial">3D trial</a>
+    <a href="#smoothing">Fine-tuning</a>
+    <a href="#study">Human study</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap center">
+    <h1 class="title"><span class="nw">Uncover <span class="to">to</span></span> <span class="nw">Re&#8209;cover</span></h1>
+    <p class="subtitle">Model&#8209;Based Blanket Manipulation for In&#8209;Bed Assistance</p>
+    <p class="anon">Anonymous submission</p>
+    <nav class="links" aria-label="Paper resources">
+      <a class="btn primary" href="paper.pdf">Paper</a>
+      <a class="btn" href="technical-appendix.pdf">Appendix</a>
+    </nav>
+  </div>
+  <div class="wrap">
+    <figure class="film">
+      <video id="film" controls playsinline preload="metadata" poster="static/film/poster.jpg?v=1797014399" aria-label="Narrated research film, 3 minutes 41 seconds">
+        <source src="static/film/film.mp4?v=1797014399" type="video/mp4">
+        <track default kind="subtitles" srclang="en" label="English" src="static/film/en.vtt">
+      </video>
+      <ol class="chapters" id="chapters" aria-label="Film chapters"></ol>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="overview" aria-labelledby="ov-h">
+  <header class="wrap center head">
+    <h2 id="ov-h">Overview</h2>
+    <p>Uncovering is planned with the re-covering that follows in mind.</p>
+  </header>
+  <div class="wrap">
+    <figure class="frame">
+      <img src="static/img/overview.jpg" width="2200" height="938" alt="Initial state, uncovering with an entropy-aware optimizer, uncovered state, re-covering with a GNN fine-tuned for smoothing, re-covered state." loading="lazy">
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="sandbox" aria-labelledby="sandbox-h">
+  <header class="wrap center head">
+    <h2 id="sandbox-h">Interactive sandbox</h2>
+    <p>Drag across the bed to uncover the target, then drag again to re-cover.</p>
+  </header>
+  <div class="wrap">
+    <div class="sandbox" data-stage="uncover">
+      <div class="sb-stage">
+        <canvas aria-label="Interactive blanket simulation. Drag from a grasp point to a release point." role="img"></canvas>
+        <p class="sb-hint" data-out="hint" aria-live="polite"></p>
+      </div>
+      <aside class="sb-panel">
+        <label class="field">Target
+          <select data-target></select>
+        </label>
+        <dl class="readout">
+          <div><dt>Entropy <i>H</i></dt><dd data-out="H">–</dd></div>
+          <div><dt>Uncovering F₁</dt><dd data-out="fu">–</dd></div>
+          <div><dt>Re-covering F₁</dt><dd data-out="fr">–</dd></div>
+        </dl>
+        <div class="sb-actions">
+          <button type="button" class="btn" data-example="both">Example</button>
+          <button type="button" class="btn" data-act="reset">Reset</button>
+        </div>
+        <input type="checkbox" data-act="points" checked hidden>
+        <p class="legend"><span class="lg"><span class="dot amber"></span> target exposed</span> <span class="lg"><span class="dot red"></span> other exposed</span></p>
+        <p class="fine">Schematic, not the paper’s simulator.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="entropy" aria-labelledby="entropy-h">
+  <header class="wrap center head">
+    <h2 id="entropy-h">Entropy-aware uncovering</h2>
+    <p>Same initial blanket, same re-covering objective.</p>
+  </header>
+  <div class="wrap">
+    <div class="pair" id="pair">
+      <figure><img data-w="200" src="static/img/sim/w200_05.jpg" width="468" height="308" alt=""><figcaption><b class="teal">γ = 200</b></figcaption></figure>
+      <figure><img data-w="0" src="static/img/sim/w0_05.jpg" width="468" height="308" alt=""><span class="drag-mark" hidden>Dragging</span><figcaption><b>γ = 0</b></figcaption></figure>
+    </div>
+    <div class="scrub" role="group" aria-label="Paired simulation playback">
+      <button type="button" class="play" data-act="play" aria-label="Play">Play</button>
+      <input type="range" min="5" max="23" value="5" step="1" aria-label="Simulation step" data-act="scrub">
+      <output data-out="phase">Before uncovering</output>
+    </div>
+    <table class="compact">
+      <caption>Simulation F₁, mean ± SD</caption>
+      <thead><tr><th scope="col">γ</th><th scope="col">Uncovering</th><th scope="col">Re-covering</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">0</th><td>0.81 ± 0.20</td><td>0.63 ± 0.32</td></tr>
+        <tr><th scope="row">100</th><td>0.79 ± 0.23</td><td>0.65 ± 0.29</td></tr>
+        <tr><th scope="row">200</th><td>0.77 ± 0.26</td><td><strong>0.73 ± 0.26</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="trial" aria-labelledby="trial-h">
+  <header class="wrap center head">
+    <h2 id="trial-h">A real trial in 3D</h2>
+    <p>Captured point clouds from the human study. Drag to rotate.</p>
+  </header>
+  <div class="wrap">
+    <div class="v3d">
+      <div class="v3d-canvas" role="img" aria-label="3D point clouds of a real blanket before uncovering, after uncovering and after re-covering"><p class="v3d-loading">Loading point clouds…</p></div>
+      <div class="v3d-bar">
+        <div class="seg" role="group" aria-label="Observation">
+          <button type="button" data-stage="initial">Initial</button>
+          <button type="button" data-stage="intermediate">Uncovered</button>
+          <button type="button" data-stage="final">Re-covered</button>
+        </div>
+        <label class="check"><input type="checkbox" data-act="pred"> Prediction</label>
+        <span class="v3d-h"><i>H</i> = <b data-out="H">–</b></span>
+      </div>
+      <p class="v3d-cap"><span data-out="cap"></span> <span class="legend"><span class="lg"><span class="dot amber"></span> target exposed</span> <span class="lg"><span class="dot red"></span> other exposed</span> <span class="lg"><span class="dot blue"></span> prediction</span></span></p>
+      <span hidden data-act="top"></span><span hidden data-act="persp"></span>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="smoothing" aria-labelledby="smoothing-h">
+  <header class="wrap center head">
+    <h2 id="smoothing-h">Fine-tuning for smoothing</h2>
+    <p>The same re-covering action, as simulated and as predicted.</p>
+  </header>
+  <div class="wrap">
+    <div class="ft">
+      <figure><img src="static/img/ft/ft1.jpg" width="426" height="717" alt="Simulator result of the re-covering action" loading="lazy"><figcaption>Simulator</figcaption></figure>
+      <figure><img src="static/img/ft/ft2.jpg" width="426" height="717" alt="Base model prediction: the cloth drags" loading="lazy"><figcaption>Base model</figcaption></figure>
+      <figure><img src="static/img/ft/ft3.jpg" width="426" height="717" alt="Fine-tuned model prediction: the cloth unfolds" loading="lazy"><figcaption><b class="teal">Fine-tuned</b></figcaption></figure>
+    </div>
+    <table class="compact">
+      <caption>Re-covering F₁ in simulation, mean ± SD</caption>
+      <tbody>
+        <tr><th scope="row">Geometric heuristic</th><td>0.56 ± 0.34</td></tr>
+        <tr><th scope="row">Base model</th><td>0.68 ± 0.26</td></tr>
+        <tr><th scope="row">True mesh edges</th><td>0.71 ± 0.28</td></tr>
+        <tr><th scope="row">Fine-tuned</th><td><strong>0.73 ± 0.26</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="study" aria-labelledby="study-h">
+  <header class="wrap center head">
+    <h2 id="study-h">Human study</h2>
+    <p>10 participants, 50 trials, 7 targets.</p>
+  </header>
+  <div class="wrap">
+    <figure class="frame wall">
+      <video src="static/film/wall.mp4?v=1797014399" muted loop playsinline preload="none" aria-label="Nine human-study trials side by side, faces blurred"></video>
+    </figure>
+    <div class="chart" id="chart" role="img" aria-label="Uncovering and re-covering F1 per target in the human study, with simulation for reference"></div>
+  </div>
+</section>
+
+<section class="sec cite" aria-labelledby="cite-h">
+  <div class="wrap center head">
+    <h2 id="cite-h">Citation</h2>
+  </div>
+  <div class="wrap">
+    <pre id="bib">@article{anonymous2027uncover,
+  title  = {Uncover to Re-cover: Model-Based Blanket Manipulation for In-Bed Assistance},
+  author = {Anonymous},
+  year   = {2027}
+}</pre>
+    <p class="center"><button type="button" class="btn" data-act="copy">Copy BibTeX</button></p>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap center">Code will be released after review.</div></footer>
+</body>
+</html>

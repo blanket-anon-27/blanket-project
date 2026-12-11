@@ -1,0 +1,126 @@
+WEBVTT
+
+1
+00:00:01.200 --> 00:00:06.395
+Uncover to Re-cover: model-based blanket manipulation for in-bed assistance.
+
+2
+00:00:08.395 --> 00:00:15.896
+When someone needs help in bed, with bathing, dressing or a check-up, a caregiver rarely pulls the blanket off entirely.
+
+3
+00:00:16.196 --> 00:00:21.387
+They expose only the part of the body they need, and afterwards they cover it back up.
+
+4
+00:00:21.787 --> 00:00:27.614
+For an assistive robot, that means two coupled tasks: uncovering a target, then re-covering it.
+
+5
+00:00:28.414 --> 00:00:33.408
+Earlier systems handle only one of these tasks: uncovering, or re-covering.
+
+6
+00:00:33.708 --> 00:00:38.778
+But the blanket left behind by the first pull decides how hard the second one will be.
+
+7
+00:00:39.078 --> 00:00:47.248
+Folds and overlapping layers hide the cloth's structure, so a pull that uncovers well can leave a state that is hard to undo.
+
+8
+00:00:48.048 --> 00:00:51.727
+We plan both actions over learned models of cloth dynamics.
+
+9
+00:00:52.127 --> 00:00:56.460
+Uncovering uses an objective that discourages disordered cloth.
+
+10
+00:00:56.860 --> 00:00:59.460
+The robot then observes the blanket again,
+
+11
+00:00:59.560 --> 00:01:03.607
+and plans re-covering with a model fine-tuned to predict smoothing.
+
+12
+00:01:04.407 --> 00:01:07.780
+Each action is a single grasp and release on the bed.
+
+13
+00:01:08.180 --> 00:01:12.972
+We turn the observed blanket into a graph, linking points that lie close together.
+
+14
+00:01:13.372 --> 00:01:18.254
+A graph neural network predicts how every point moves under a candidate action,
+
+15
+00:01:18.354 --> 00:01:25.174
+and an evolution strategy (CMA-ES) searches for the action that best exposes, or covers, the target body points.
+
+16
+00:01:26.574 --> 00:01:32.636
+To keep the intermediate state manageable, we add an entropy term to the uncovering objective.
+
+17
+00:01:32.936 --> 00:01:38.822
+It rewards cloth that is spread evenly over the bed, so bunched, overlapping states score worse.
+
+18
+00:01:39.422 --> 00:01:44.839
+Both runs start from the same blanket and use the same re-covering objective.
+
+19
+00:01:47.839 --> 00:01:52.548
+Without the entropy term, the re-covering pull drags the cloth across the chest.
+
+20
+00:01:53.948 --> 00:02:07.874
+In simulation, γ = 200 raises re-covering F₁ from 0.63 to 0.73, while uncovering stays close: 0.77 vs. 0.81.
+
+21
+00:02:09.274 --> 00:02:15.935
+Re-covering is also harder to predict. Nearby points in the graph may belong to different layers of cloth.
+
+22
+00:02:16.235 --> 00:02:20.674
+So we fine-tune the re-covering model on interactions rich in smoothing.
+
+23
+00:02:21.074 --> 00:02:28.765
+For the same action, the base model predicts dragging, while the fine-tuned model predicts the unfurling seen in simulation.
+
+24
+00:02:29.365 --> 00:02:39.005
+Fine-tuning raises re-covering F₁ from 0.68 to 0.73, on par with a model given the true mesh connectivity.
+
+25
+00:02:40.205 --> 00:02:49.309
+On the real robot, three RGB-D cameras capture the blanket, and the simulation-trained models are used without further training.
+
+26
+00:02:49.709 --> 00:02:55.737
+Each trial uncovers the target, re-observes the cloth, and plans a single re-covering pull.
+
+27
+00:02:57.137 --> 00:03:06.584
+We evaluated the full sequence with ten participants, each holding five self-chosen poses: 50 paired trials across seven targets.
+
+28
+00:03:06.984 --> 00:03:14.255
+Overall F₁ was 0.77 for uncovering and 0.75 for re-covering.
+
+29
+00:03:14.755 --> 00:03:21.681
+Lower-body re-covering remained the hardest case; friction sometimes made the gripper release the blanket early.
+
+30
+00:03:24.981 --> 00:03:30.389
+Sequential blanket manipulation depends on the state each action leaves behind.
+
+31
+00:03:30.789 --> 00:03:37.624
+By planning uncovering with re-covering in mind, a robot can uncover a person and then cover them back up.
+
