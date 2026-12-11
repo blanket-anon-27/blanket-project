@@ -27,13 +27,30 @@ addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 260)
 const NAMES = { title: 'Title', motivation: 'Motivation', problem: 'Problem', approach: 'Approach', dynamics: 'Dynamics',
   entropy: 'Entropy', finetune: 'Fine-tuning', real: 'Real robot', human: 'Human study', conclusion: 'Takeaway' };
 const film = $('#film');
+// some caches answer the video with a plain 200 (no byte ranges), which makes it unseekable;
+// if that happens, reload it once under a fresh URL so the host serves ranges again.
+let refetched = false;
+function ensureSeekable(then) {
+  const ok = film.seekable.length && film.seekable.end(0) > 1;
+  if (ok || refetched || !film.currentSrc) { then && then(); return; }
+  refetched = true;
+  const src = film.currentSrc.replace(/([?&])r=\d+/, '').replace(/\?$/, '');
+  const t = film.currentTime, paused = film.paused;
+  film.src = src + (src.includes('?') ? '&' : '?') + 'r=' + Date.now();
+  film.addEventListener('loadedmetadata', () => {
+    if (t) film.currentTime = t;
+    if (then) then(); else if (!paused) film.play();
+  }, { once: true });
+  film.load();
+}
+if (film.readyState >= 1) ensureSeekable(); else film.addEventListener('loadedmetadata', () => ensureSeekable(), { once: true });
 Promise.resolve(CHAPTERS).then(ch => {
   const ol = $('#chapters');
   ch.forEach(c => {
     const li = document.createElement('li'), b = document.createElement('button');
     const m = Math.floor(c.start / 60), s = String(Math.floor(c.start % 60)).padStart(2, '0');
     b.type = 'button'; b.textContent = `${m}:${s} ${NAMES[c.id]}`; b.dataset.t = c.start;
-    b.onclick = () => { film.currentTime = c.start + 0.05; film.play(); };
+    b.onclick = () => ensureSeekable(() => { film.currentTime = c.start + 0.05; film.play(); });
     li.append(b); ol.append(li);
   });
   film.addEventListener('timeupdate', () => {
