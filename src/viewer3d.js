@@ -1,14 +1,13 @@
-import * as THREE from '../vendor/three.bundle.js';
+import * as THREE from '../static/vendor/three.bundle.js';
+import META from '../static/data/trial.json';
+import BIN from '../static/data/trial.bin';
 
 const $ = (s, r = document) => r.querySelector(s);
 const TEAL = 0x11686a, AMBER = 0xc2702a;
 
 export async function mountViewer(root) {
   const host = $('.v3d-canvas', root);
-  const [meta, buf] = await Promise.all([
-    fetch('static/data/trial.json').then(r => r.json()),
-    fetch('static/data/trial.bin').then(r => r.arrayBuffer()),
-  ]);
+  const meta = META, buf = BIN.buffer.slice(BIN.byteOffset, BIN.byteOffset + BIN.byteLength);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, devicePixelRatio)); host.append(renderer.domElement);
   const scene = new THREE.Scene();
@@ -129,3 +128,5 @@ function makeLabel(text) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
   s.scale.set(0.2, 0.075, 1); return s;
 }
+
+window.__mountViewer = mountViewer;

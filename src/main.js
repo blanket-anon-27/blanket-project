@@ -1,4 +1,19 @@
 import { mountSandbox } from './sandbox.js';
+import CHAPTERS from '../static/film/chapters.json';
+import SIM_PHASES from '../static/data/sim_phases.json';
+import VTT from '../static/film/en.vtt';
+
+// captions: built from the embedded WebVTT text (no network request; works in sandboxed hosting)
+(function captions() {
+  const v = document.getElementById('film'); if (!v || !window.VTTCue) return;
+  const tr = v.addTextTrack('subtitles', 'English', 'en'); tr.mode = 'showing';
+  const t = s => { const [h, m, x] = s.split(':'); return +h * 3600 + +m * 60 + parseFloat(x); };
+  VTT.split(/\r?\n\r?\n/).forEach(block => {
+    const lines = block.trim().split(/\r?\n/); const i = lines.findIndex(l => l.includes('-->'));
+    if (i < 0) return; const [a, b] = lines[i].split('-->').map(s => s.trim().split(' ')[0]);
+    tr.addCue(new VTTCue(t(a), t(b), lines.slice(i + 1).join('\n')));
+  });
+})();
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -12,7 +27,7 @@ addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 260)
 const NAMES = { title: 'Title', motivation: 'Motivation', problem: 'Problem', approach: 'Approach', dynamics: 'Dynamics',
   entropy: 'Entropy', finetune: 'Fine-tuning', real: 'Real robot', human: 'Human study', conclusion: 'Takeaway' };
 const film = $('#film');
-fetch('static/film/chapters.json').then(r => r.json()).then(ch => {
+Promise.resolve(CHAPTERS).then(ch => {
   const ol = $('#chapters');
   ch.forEach(c => {
     const li = document.createElement('li'), b = document.createElement('button');
@@ -32,7 +47,7 @@ mountSandbox($('.sandbox'));
 
 // paired entropy simulation
 (async () => {
-  const phases = await fetch('static/data/sim_phases.json').then(r => r.json());
+  const phases = SIM_PHASES;
   const img200 = $('#pair img[data-w="200"]'), img0 = $('#pair img[data-w="0"]'), mark = $('#pair .drag-mark');
   const range = $('[data-act=scrub]'), out = $('[data-out=phase]'), play = $('[data-act=play]');
   const label = p => ({ uncover_initial: 'Before uncovering', uncover_translate: 'Uncovering', uncover_pre_release_settle: 'Uncovering: release',
@@ -103,7 +118,10 @@ new IntersectionObserver(e => { if (e[0].isIntersecting && !reduce) wall.play().
 const v3d = $('.v3d');
 new IntersectionObserver(async (e, o) => {
   if (!e[0].isIntersecting) return; o.disconnect();
-  try { const { mountViewer } = await import('./viewer3d.js'); await mountViewer(v3d); }
+  try {
+    await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'static/js/viewer.js'; s.onload = ok; s.onerror = bad; document.head.append(s); });
+    await window.__mountViewer(v3d);
+  }
   catch (err) { $('.v3d-loading').textContent = 'The 3D viewer needs WebGL, which this browser has turned off.'; console.error(err); }
 }, { rootMargin: '400px' }).observe(v3d);
 
